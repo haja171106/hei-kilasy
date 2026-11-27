@@ -29,6 +29,9 @@ public class SubmissionController {
     @Autowired
     private JavaMailSender mailSender;
 
+    @Autowired
+    private SmsSender smsSender;
+
     @PostMapping("/exercises/{id}/submissions")
     public ResponseEntity<?> submit(@PathVariable long id, @RequestBody Map<String, Object> body) {
         if (body.get("studentId") == null) {
@@ -156,6 +159,15 @@ public class SubmissionController {
         mailSender.send(message);
         System.out.println("Email de note envoyé à " + row.get("email"));
 
+        boolean smsSent = true;
+        String smsText = "Votre note pour \u00ab " + title + " \u00bb est disponible : " + grade + "/20.";
+        try {
+            smsSender.send((String) row.get("phone"), smsText);
+        } catch (RuntimeException ex) {
+            smsSent = false;
+            System.err.println("[SMS] Envoi echoue pour " + row.get("phone") + " : " + ex.getMessage());
+        }
+
         Map<String, Object> result = new HashMap<>();
         result.put("id", id);
         result.put("rawPoints", points);
@@ -164,6 +176,7 @@ public class SubmissionController {
         result.put("late", late);
         result.put("lateDays", lateDays);
         result.put("feedback", feedback);
+        result.put("smsSent", smsSent);
         return ResponseEntity.ok(result);
     }
 }
