@@ -16,7 +16,7 @@ public final class LatePenalty {
     }
 
     public static long daysLate(LocalDate deadline, LocalDateTime submittedAt) {
-        if (!submittedAt.toLocalDate().isAfter(deadline)) {
+        if (deadline == null || !submittedAt.toLocalDate().isAfter(deadline)) {
             return 0;
         }
         return ChronoUnit.DAYS.between(deadline, submittedAt.toLocalDate());
